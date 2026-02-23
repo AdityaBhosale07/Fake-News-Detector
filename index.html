@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fake News Detector | AICTE Internship</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+
+    /* NAV */
+    nav{background:#1e293b;border-bottom:1px solid #334155;padding:14px 32px;display:flex;align-items:center;justify-content:space-between}
+    .nav-brand{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links a{color:#94a3b8;text-decoration:none;margin-left:24px;font-size:.9rem;transition:.2s}
+    .nav-links a:hover{color:#60a5fa}
+
+    /* HERO */
+    .hero{text-align:center;padding:60px 20px 40px}
+    .hero h1{font-size:2.8rem;font-weight:800;margin-bottom:12px;line-height:1.2}
+    .hero h1 span{background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero p{color:#94a3b8;font-size:1.05rem;max-width:560px;margin:0 auto 10px}
+    .badge{display:inline-block;background:#1e3a5f;color:#60a5fa;border:1px solid #2563eb;border-radius:20px;font-size:.8rem;padding:4px 14px;margin-top:10px}
+
+    /* STATUS BANNER */
+    .status{max-width:800px;margin:0 auto 20px;padding:12px 20px;border-radius:10px;font-size:.9rem;text-align:center}
+    .status.ok{background:#052e16;border:1px solid #166534;color:#86efac}
+    .status.err{background:#2d0a0a;border:1px solid #991b1b;color:#fca5a5}
+
+    /* CARD */
+    .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:28px;max-width:800px;margin:0 auto 28px}
+    .card h2{font-size:1.1rem;font-weight:600;margin-bottom:16px;color:#cbd5e1}
+
+    textarea{width:100%;background:#0f172a;border:1px solid #475569;border-radius:10px;color:#e2e8f0;font-family:inherit;font-size:.95rem;padding:14px;resize:vertical;min-height:130px;outline:none;transition:.2s}
+    textarea:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,.15)}
+
+    .btn-row{display:flex;gap:12px;margin-top:14px}
+    button{cursor:pointer;border:none;border-radius:10px;font-family:inherit;font-weight:600;font-size:.95rem;transition:.2s}
+    .btn-primary{background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff;padding:12px 28px;flex:1}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(96,165,250,.3)}
+    .btn-secondary{background:#334155;color:#cbd5e1;padding:12px 20px}
+    .btn-secondary:hover{background:#475569}
+    button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    /* EXAMPLES */
+    .examples{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .example-chip{background:#0f172a;border:1px solid #475569;border-radius:8px;font-size:.8rem;padding:6px 12px;cursor:pointer;color:#94a3b8;transition:.2s;max-width:100%}
+    .example-chip:hover{border-color:#60a5fa;color:#60a5fa}
+
+    /* RESULT */
+    #result{display:none}
+    .result-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .verdict{font-size:2rem;font-weight:800;padding:12px 28px;border-radius:12px}
+    .verdict.fake{background:rgba(220,38,38,.15);border:2px solid #dc2626;color:#f87171}
+    .verdict.real{background:rgba(22,163,74,.15);border:2px solid #16a34a;color:#4ade80}
+    .result-meta{flex:1}
+    .conf-label{font-size:.85rem;color:#94a3b8;margin-bottom:4px}
+    .conf-value{font-size:1.5rem;font-weight:700;color:#e2e8f0}
+
+    /* GAUGE BAR */
+    .gauge-wrap{margin:16px 0}
+    .gauge-label{display:flex;justify-content:space-between;font-size:.82rem;color:#94a3b8;margin-bottom:6px}
+    .gauge-bar{height:10px;background:#0f172a;border-radius:99px;overflow:hidden;position:relative}
+    .gauge-fill{height:100%;border-radius:99px;transition:width 1s ease}
+    .fill-real{background:linear-gradient(90deg,#22c55e,#16a34a)}
+    .fill-fake{background:linear-gradient(90deg,#ef4444,#dc2626)}
+
+    /* SIGNALS */
+    .signal{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:.88rem;padding:8px 12px;border-radius:8px}
+    .signal.warning{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);color:#fde047}
+    .signal.info{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);color:#93c5fd}
+
+    /* STATS GRID */
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+    .stat{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;text-align:center}
+    .stat-val{font-size:1.6rem;font-weight:800;color:#60a5fa}
+    .stat-lab{font-size:.78rem;color:#64748b;margin-top:2px}
+
+    /* FOOTER */
+    footer{text-align:center;padding:24px;color:#475569;font-size:.82rem;border-top:1px solid #1e293b;margin-top:40px}
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">🔍 FakeNewsDetector</span>
+  <div class="nav-links">
+    <a href="/">Detect</a>
+    <a href="/results">Model Results</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Detect <span>Fake News</span><br>with Machine Learning</h1>
+  <p>Paste any news headline or article excerpt and let our ML model classify it instantly.</p>
+  <span class="badge">🎓 AICTE Internship Project &nbsp;|&nbsp; Model: {{ model_name }}</span>
+</div>
+
+{% if not model_ready %}
+<div class="status err" style="max-width:800px;margin:0 auto 20px">
+  ⚠️ Model not trained yet. Please run: <code>python src/train.py</code> from the project folder.
+</div>
+{% else %}
+<div class="status ok" style="max-width:800px;margin:0 auto 20px">
+  ✅ Model loaded: <strong>{{ model_name }}</strong> — Ready to detect fake news!
+</div>
+{% endif %}
+
+<!-- INPUT CARD -->
+<div class="card">
+  <h2>📰 Enter News Text</h2>
+  <textarea id="newsText" placeholder="Paste a news headline or article paragraph here...&#10;&#10;Example: Scientists at Harvard discover that regular meditation reduces anxiety by 40%..."></textarea>
+  <div class="btn-row">
+    <button class="btn-primary" id="predictBtn" onclick="predict()" {% if not model_ready %}disabled{% endif %}>
+      🔍 Analyze News
+    </button>
+    <button class="btn-secondary" onclick="clearAll()">✕ Clear</button>
+  </div>
+  <div style="margin-top:16px;font-size:.85rem;color:#64748b">Try an example:</div>
+  <div class="examples">
+    <div class="example-chip" onclick="setExample(0)">📰 Real: Scientific study result</div>
+    <div class="example-chip" onclick="setExample(1)">🔴 Fake: Clickbait health claim</div>
+    <div class="example-chip" onclick="setExample(2)">📰 Real: Government policy news</div>
+    <div class="example-chip" onclick="setExample(3)">🔴 Fake: Conspiracy theory</div>
+  </div>
+</div>
+
+<!-- RESULT CARD -->
+<div class="card" id="result">
+  <div class="result-header">
+    <div class="verdict" id="verdict"></div>
+    <div class="result-meta">
+      <div class="conf-label">Confidence</div>
+      <div class="conf-value" id="confValue"></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="realPct">-</div><div class="stat-lab">Real Probability</div></div>
+    <div class="stat"><div class="stat-val" id="fakePct">-</div><div class="stat-lab">Fake Probability</div></div>
+    <div class="stat"><div class="stat-val" id="wordCnt">-</div><div class="stat-lab">Word Count</div></div>
+  </div>
+
+  <div class="gauge-wrap">
+    <div class="gauge-label"><span>🟢 Real</span><span>🔴 Fake</span></div>
+    <div class="gauge-bar">
+      <div class="gauge-fill fill-real" id="gaugeReal" style="width:0%;float:left"></div>
+      <div class="gauge-fill fill-fake" id="gaugeFake" style="width:0%;float:left"></div>
+    </div>
+  </div>
+
+  <div id="signalsBox"></div>
+</div>
+
+<script>
+const examples = [
+  "Scientists at Harvard University published research showing that regular meditation improves mental health outcomes by 35% according to a new peer-reviewed study published in the Journal of Psychological Science.",
+  "SHOCKING: Doctors DON'T want you to know this ONE herb CURES cancer — Big Pharma hiding the TRUTH for decades! SHARE before they DELETE this!!!",
+  "The government announced new education reforms following the summit meeting last Monday, with officials confirming increased funding for rural schools across 12 states.",
+  "EXPOSED: Government has been secretly putting mind-control chemicals in tap water since 1984 — leaked documents PROVE everything! You won't BELIEVE what they're doing!",
+];
+
+function setExample(i){ document.getElementById('newsText').value = examples[i]; }
+
+function clearAll(){
+  document.getElementById('newsText').value='';
+  document.getElementById('result').style.display='none';
+}
+
+async function predict(){
+  const text = document.getElementById('newsText').value.trim();
+  if(!text){ alert('Please enter some news text.'); return; }
+
+  const btn = document.getElementById('predictBtn');
+  btn.disabled=true; btn.textContent='🔄 Analyzing...';
+
+  try{
+    const res = await fetch('/predict',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text})
+    });
+    const data = await res.json();
+    if(data.error){ alert(data.error); return; }
+    showResult(data);
+  } catch(e){
+    alert('Error: '+e.message);
+  } finally {
+    btn.disabled=false;
+    btn.textContent='🔍 Analyze News';
+  }
+}
+
+function showResult(d){
+  document.getElementById('result').style.display='block';
+  const isFake = d.prediction===0;  // dataset: 0=Fake, 1=Real
+  const vEl = document.getElementById('verdict');
+  vEl.textContent = isFake ? '🔴 FAKE' : '🟢 REAL';
+  vEl.className = 'verdict ' + (isFake?'fake':'real');
+
+  document.getElementById('confValue').textContent = d.confidence.toFixed(1)+'%';
+  document.getElementById('realPct').textContent = d.real_prob.toFixed(1)+'%';
+  document.getElementById('fakePct').textContent = d.fake_prob.toFixed(1)+'%';
+  document.getElementById('wordCnt').textContent = d.word_count;
+
+  // Gauge
+  document.getElementById('gaugeReal').style.width = d.real_prob+'%';
+  document.getElementById('gaugeFake').style.width = d.fake_prob+'%';
+
+  // Signals
+  const box = document.getElementById('signalsBox');
+  if(d.signals && d.signals.length>0){
+    box.innerHTML = '<div style="font-size:.9rem;color:#94a3b8;margin-top:16px;margin-bottom:6px">⚠️ Linguistic Signals Detected:</div>'+
+      d.signals.map(s=>`<div class="signal ${s[1]}">› ${s[0]}</div>`).join('');
+  } else {
+    box.innerHTML = '<div style="font-size:.85rem;color:#4ade80;margin-top:14px">✓ No suspicious linguistic patterns detected.</div>';
+  }
+
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+
+<footer>
+  Fake News Detection Project &nbsp;|&nbsp; AICTE Internship &nbsp;|&nbsp; Built with Python, Scikit-learn & Flask
+</footer>
+</body>
+</html>
